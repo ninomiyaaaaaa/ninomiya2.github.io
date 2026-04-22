@@ -1,0 +1,146 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<title>三角比ゲーム</title>
+<style>
+body {
+  margin: 0;
+  overflow: hidden;
+  background: linear-gradient(#0f2027, #203a43, #2c5364);
+  color: white;
+  font-family: sans-serif;
+}
+#game {
+  position: relative;
+  width: 100vw;
+  height: 100vh;
+}
+.falling {
+  position: absolute;
+  font-size: 32px;
+}
+#choices {
+  position: absolute;
+  bottom: 20px;
+  width: 100%;
+  display: flex;
+  justify-content: space-around;
+}
+.choice {
+  background: #ffffff22;
+  padding: 15px 25px;
+  border-radius: 10px;
+  cursor: pointer;
+}
+.choice:hover {
+  background: #ffffff55;
+}
+#timer {
+  position: absolute;
+  top: 10px;
+  right: 20px;
+  font-size: 24px;
+}
+#score {
+  position: absolute;
+  top: 10px;
+  left: 20px;
+}
+</style>
+</head>
+<body>
+<div id="game">
+  <div id="score">Score: 0</div>
+  <div id="timer">20</div>
+  <div id="choices"></div>
+</div>
+
+<script>
+const problems = [
+  { q: "sin30°", a: "1/2", options: ["1/2","√3/2","0","1"] },
+  { q: "cos60°", a: "1/2", options: ["1/2","√3/2","0","1"] },
+  { q: "sin60°", a: "√3/2", options: ["1/2","√3/2","0","1"] },
+  { q: "cos30°", a: "√3/2", options: ["1/2","√3/2","0","1"] },
+  { q: "tan45°", a: "1", options: ["1","0","√3","1/√3"] }
+];
+
+let current;
+let score = 0;
+let y = 0;
+let timer = 20;
+let interval;
+
+function newProblem() {
+  y = 0;
+  timer = 20;
+  current = problems[Math.floor(Math.random()*problems.length)];
+
+  document.getElementById("choices").innerHTML = "";
+  current.options.sort(()=>Math.random()-0.5);
+
+  current.options.forEach(opt => {
+    let btn = document.createElement("div");
+    btn.className = "choice";
+    btn.textContent = opt;
+    btn.onclick = () => checkAnswer(opt);
+    document.getElementById("choices").appendChild(btn);
+  });
+
+  if(document.querySelector('.falling')){
+    document.querySelector('.falling').remove();
+  }
+
+  let el = document.createElement("div");
+  el.className = "falling";
+  el.textContent = current.q;
+  document.getElementById("game").appendChild(el);
+}
+
+function checkAnswer(ans) {
+  if(ans === current.a) {
+    score++;
+    document.getElementById("score").textContent = "Score: " + score;
+    newProblem();
+  } else {
+    gameOver();
+  }
+}
+
+function gameLoop() {
+  let el = document.querySelector('.falling');
+  if(!el) return;
+
+  y += 2;
+  el.style.top = y + "px";
+  el.style.left = "50%";
+
+  if(y > window.innerHeight - 100) {
+    gameOver();
+  }
+}
+
+function timerLoop() {
+  timer--;
+  document.getElementById("timer").textContent = timer;
+  if(timer <= 0) {
+    gameOver();
+  }
+}
+
+function gameOver() {
+  clearInterval(interval);
+  alert("ゲームオーバー！スコア: " + score);
+  location.reload();
+}
+
+interval = setInterval(()=>{
+  gameLoop();
+}, 30);
+
+setInterval(timerLoop, 1000);
+
+newProblem();
+</script>
+</body>
+</html>
